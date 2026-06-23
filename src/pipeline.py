@@ -29,9 +29,11 @@ def run_detailed_pipeline(n_trees, X_train, y_train, X_test_df, y_test, features
         return {
             "Liczba drzew": n_trees,
             "Etap": step_name,
-            "Liczba reguł": len(rules),
-            "Długość reguły (Min/Śr/Max)": stats.get("Długość warunków (Min / Średnia / Max)", "0 / 0 / 0"),
-            "Pokrycie testowe": stats.get("Pokrycie zbioru testowego", "0%"),
+            "Liczba reguł": stats.get("Liczba reguł", 0),
+            "Średnia długość reguły": stats.get("Długość (Średnia)", 0.0),
+            "Średnie wsparcie": stats.get("Wsparcie (Średnia)", 0.0),
+            "Pokrycie testowe (%)": stats.get("Pokrycie testowe (%)", 0.0),
+            
             "Dokładność (Accuracy)": round(accuracy * 100, 2),
             "Precyzja (Precision)": round(precision * 100, 2),
             "Recall": round(recall * 100, 2),
@@ -64,9 +66,9 @@ def run_detailed_pipeline(n_trees, X_train, y_train, X_test_df, y_test, features
     best_params = grid_search_rules(rules_no_dup, X_train, y_train, majority_class, param_grid)
     
     
-    rules_top_k = filter_and_select_top_k(rules_no_dup, **best_params)
+    rules_top_k = filter_and_select_top_k(rules_no_dup, **best_params, silent=True)
     steps_data.append(record_step(rules_top_k, f"3. Po Top-K"))
-    print(f"Łączna liczba reguł po Top-K: {len(rules_top_k)}")
+    #print(f"Łączna liczba reguł po Top-K: {len(rules_top_k)}")
     # =========================================================
     # KROK 3: Algorytm zachłanny (Greedy Covering)
     # =========================================================

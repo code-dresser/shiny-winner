@@ -3,11 +3,6 @@ import pandas as pd
 from sklearn.metrics import accuracy_score
 from src.rule_classifier import RuleClassifier
 
-try:
-    from tqdm.auto import tqdm
-except ImportError:
-    def tqdm(iterable, *args, **kwargs):
-        return iterable
 
 
 #1. Usuwanie duplikatów reguł (identyczne warunki i decyzje)
@@ -61,7 +56,7 @@ def grid_search_rules(rules_list, X_test, y_test, majority_class, param_grid = N
     
     print(f"Przeszukiwanie siatki parametrów: {len(combinations)} kombinacji do przetestowania...")
     
-    for params in tqdm(combinations, desc="Grid search", unit="comb"):
+    for params in combinations:
         filtered_rules = filter_and_select_top_k(
             rules_list, 
             **params,

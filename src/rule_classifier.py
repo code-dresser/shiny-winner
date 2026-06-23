@@ -66,16 +66,24 @@ class RuleClassifier():
         Wykorzystuje wektoryzację NumPy do błyskawicznego obliczania pokrycia.
         '''
         if not self.rules:
-            print("Brak reguł do oceny.")
-            return {}
+            return {
+                "Liczba reguł": 0,
+                "Długość (Min)": 0, "Długość (Średnia)": 0.0, "Długość (Max)": 0,
+                "Wsparcie (Min)": 0, "Wsparcie (Średnia)": 0.0, "Wsparcie (Max)": 0,
+                "Pokrycie testowe (%)": 0.0
+            }
 
         lengths = [r['length'] for r in self.rules]
         supports = [r['support'] for r in self.rules]
 
         stats = {
             "Liczba reguł": len(self.rules),
-            "Długość warunków (Min / Średnia / Max)": f"{min(lengths)} / {np.mean(lengths):.2f} / {max(lengths)}",
-            "Wsparcie reguł (Min / Średnia / Max)": f"{min(supports)} / {np.mean(supports):.2f} / {max(supports)}"
+            "Długość (Min)": min(lengths),
+            "Długość (Średnia)": round(float(np.mean(lengths)),2),
+            "Długość (Max)": max(lengths),
+            "Wsparcie (Min)": min(supports),
+            "Wsparcie (Średnia)": round(float(np.mean(supports)),2),
+            "Wsparcie (Max)": max(supports)
         }
 
         # Obliczanie pokrycia (Coverage) za pomocą macierzy
@@ -105,8 +113,7 @@ class RuleClassifier():
 
             # Zliczamy ile wierszy ma wartość True (czyli zostało pokrytych przez min. 1 regułę)
             covered_samples = np.sum(global_covered_mask)
-            coverage_percent = (covered_samples / n_samples) * 100
-            stats["Pokrycie zbioru testowego"] = f"{coverage_percent:.2f}%"
+            stats["Pokrycie testowe (%)"] = round((covered_samples / n_samples) * 100, 2)
 
         return stats
 
